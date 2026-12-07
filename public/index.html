@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Extension Studio</title>
+  <meta name="description" content="Manifest V3 browser extension and interactive balance simulator connected to your Express backend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-wordmark">Roblox Extension Studio</a>
+
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="#simulator">Simulator</a>
+        <a href="#ledger">Ledger</a>
+        <a href="#install">Install Guide</a>
+        <a href="#files">Source Files</a>
+      </nav>
+
+      <div class="topbar-action">
+        <a id="header-download-btn" href="/api/extension/download" class="btn-primary">Download Extension</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <h1 class="page-title">Browser extension and live ledger simulator</h1>
+      <p class="page-subtitle">
+        Test the Manifest V3 popup against your Express API in real time, then download the packaged extension to load directly into Chrome or Edge.
+      </p>
+      <div class="meta-line">
+        <span id="backend-status-text">Checking backend</span>
+        <span aria-hidden="true">·</span>
+        <span id="backend-version">Manifest V3</span>
+        <span aria-hidden="true">·</span>
+        <span id="backend-origin-label" class="mono"></span>
+      </div>
+    </section>
+
+    <section id="simulator" class="workspace-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Interactive Extension Popup</h2>
+            <p class="panel-desc">Mirrors the exact 380px Chrome popup connected to your active server state.</p>
+          </div>
+          <button id="web-reset-btn" type="button" class="btn-secondary">Reset Balance</button>
+        </div>
+
+        <div class="popup-stage">
+          <div class="ext-frame" role="region" aria-label="Simulated Chrome extension popup">
+            <div class="ext-header">
+              <div class="ext-brand">
+                <span class="ext-mark" aria-hidden="true">R$</span>
+                <span class="ext-title">Balance Simulator</span>
+              </div>
+              <span id="sim-status" class="ext-status">Connecting</span>
+            </div>
+
+            <div class="ext-balance-row">
+              <div>
+                <div class="ext-muted">Simulated Balance</div>
+                <div id="sim-balance" class="ext-balance mono">--</div>
+              </div>
+              <button id="sim-reset-btn" type="button" class="btn-secondary-sm">Reset</button>
+            </div>
+
+            <div class="ext-tabs" role="tablist" aria-label="Popup views">
+              <button type="button" class="ext-tab active" data-popup-tab="transact" role="tab" aria-selected="true">Transact</button>
+              <button type="button" class="ext-tab" data-popup-tab="history" role="tab" aria-selected="false">History</button>
+              <button type="button" class="ext-tab" data-popup-tab="settings" role="tab" aria-selected="false">Settings</button>
+            </div>
+
+            <div id="popup-panel-transact" class="ext-panel active">
+              <form id="sim-tx-form" class="ext-stack">
+                <div class="ext-field">
+                  <label for="sim-tx-type">Transaction Type</label>
+                  <select id="sim-tx-type">
+                    <option value="credit">Credit (+ Balance)</option>
+                    <option value="purchase">Purchase (+ Sim Credit)</option>
+                    <option value="send">Send (- Balance)</option>
+                    <option value="debit">Debit (- Balance)</option>
+                  </select>
+                </div>
+
+                <div class="ext-field">
+                  <label for="sim-tx-amount">Amount</label>
+                  <input id="sim-tx-amount" type="number" min="1" step="1" value="100" required />
+                  <div class="preset-grid">
+                    <button type="button" class="preset-btn" data-amount="50">50</button>
+                    <button type="button" class="preset-btn" data-amount="100">100</button>
+                    <button type="button" class="preset-btn" data-amount="250">250</button>
+                    <button type="button" class="preset-btn" data-amount="500">500</button>
+                  </div>
+                </div>
+
+                <div class="ext-field">
+                  <label for="sim-tx-desc">Description</label>
+                  <input id="sim-tx-desc" type="text" maxlength="80" placeholder="e.g. Limited Item Test" />
+                </div>
+
+                <button id="sim-submit-btn" type="submit" class="btn-primary full-width">Record Transaction</button>
+                <p id="sim-feedback" class="ext-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div id="popup-panel-history" class="ext-panel">
+              <div class="ext-history-bar">
+                <select id="sim-history-filter" aria-label="Filter popup history">
+                  <option value="all">All types</option>
+                  <option value="credit">Credit</option>
+                  <option value="purchase">Purchase</option>
+                  <option value="send">Send</option>
+                  <option value="debit">Debit</option>
+                </select>
+                <span id="sim-history-count" class="ext-muted">0 entries</span>
+              </div>
+              <ul id="sim-history-list" class="ext-history-list"></ul>
+            </div>
+
+            <div id="popup-panel-settings" class="ext-panel">
+              <div class="ext-stack">
+                <div class="ext-field">
+                  <label for="sim-backend-preview">Active Backend Endpoint</label>
+                  <input id="sim-backend-preview" type="url" readonly />
+                </div>
+                <p class="ext-muted">
+                  Change the target URL in the Install Guide panel before downloading your extension zip.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="install" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Install in Chrome or Edge</h2>
+            <p class="panel-desc">Packages manifest, service worker, content script, popup UI, and PNG icons with your backend URL pre-configured.</p>
+          </div>
+        </div>
+
+        <form id="download-config-form" class="config-form">
+          <div class="ext-field">
+            <label for="package-backend-url">Pre-configured Backend URL inside ZIP</label>
+            <div class="input-row">
+              <input id="package-backend-url" type="url" required />
+              <button type="submit" class="btn-primary">Download ZIP</button>
+            </div>
+          </div>
+          <p id="download-feedback" class="ext-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <ol class="steps-list">
+          <li>
+            <strong>Download and extract</strong>
+            <span>Click Download ZIP above and unzip the folder to a permanent location on your computer.</span>
+          </li>
+          <li>
+            <strong>Open browser extensions</strong>
+            <span>Navigate to <code class="mono">chrome://extensions</code> (or <code class="mono">edge://extensions</code>) and turn on Developer mode.</span>
+          </li>
+          <li>
+            <strong>Load unpacked folder</strong>
+            <span>Click Load unpacked and select the extracted folder. Pin Balance Simulator to your toolbar or visit any Roblox catalog item page.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="ledger" class="panel section-block">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Transaction Ledger</h2>
+          <p class="panel-desc">Shared simulation state across the web console and browser extension.</p>
+        </div>
+        <div class="ledger-controls">
+          <div class="segmented" role="group" aria-label="Filter transactions by type">
+            <button type="button" class="seg-btn active" data-ledger-filter="all">All</button>
+            <button type="button" class="seg-btn" data-ledger-filter="credit">Credit</button>
+            <button type="button" class="seg-btn" data-ledger-filter="purchase">Purchase</button>
+            <button type="button" class="seg-btn" data-ledger-filter="send">Send</button>
+            <button type="button" class="seg-btn" data-ledger-filter="debit">Debit</button>
+          </div>
+          <input id="ledger-search" type="search" class="search-input" placeholder="Search description..." aria-label="Search transactions" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th class="num">Amount</th>
+              <th class="num">Balance After</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+      <div id="ledger-empty" class="empty-state" hidden>
+        <p>No simulated transactions match the current filter.</p>
+        <button id="sample-tx-btn" type="button" class="btn-secondary">Record Sample Purchase</button>
+      </div>
+    </section>
+
+    <section id="files" class="panel section-block">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Extension Source Files</h2>
+          <p class="panel-desc">Inspect or copy individual Manifest V3 extension files generated for this backend.</p>
+        </div>
+        <button id="copy-file-btn" type="button" class="btn-secondary">Copy File</button>
+      </div>
+
+      <div id="file-tabs" class="file-tabs" role="tablist" aria-label="Extension files"></div>
+      <pre class="code-viewer"><code id="file-code">Loading extension files...</code></pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

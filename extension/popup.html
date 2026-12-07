@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Balance Simulator</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">R$</span>
+        <span class="brand-title">Balance Simulator</span>
+      </div>
+      <span id="connection-status" class="status-text">Connecting</span>
+    </header>
+
+    <section class="balance-strip">
+      <div>
+        <div class="label-muted">Simulated Balance</div>
+        <div id="balance-value" class="balance-amount">--</div>
+      </div>
+      <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Extension views">
+      <button type="button" class="tab-btn active" data-tab="transact" role="tab" aria-selected="true">Transact</button>
+      <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">History</button>
+      <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+    </nav>
+
+    <main class="tab-panels">
+      <section id="panel-transact" class="panel active">
+        <form id="tx-form" class="stack">
+          <div class="field">
+            <label for="tx-type">Transaction Type</label>
+            <select id="tx-type" name="type">
+              <option value="credit">Credit (+ Balance)</option>
+              <option value="purchase">Purchase (+ Sim Credit)</option>
+              <option value="send">Send (- Balance)</option>
+              <option value="debit">Debit (- Balance)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tx-amount">Amount</label>
+            <input id="tx-amount" name="amount" type="number" min="1" step="1" value="100" required />
+            <div class="preset-row" aria-label="Quick amounts">
+              <button type="button" class="preset-btn" data-amount="50">50</button>
+              <button type="button" class="preset-btn" data-amount="100">100</button>
+              <button type="button" class="preset-btn" data-amount="250">250</button>
+              <button type="button" class="preset-btn" data-amount="500">500</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tx-desc">Description</label>
+            <input id="tx-desc" name="description" type="text" maxlength="80" placeholder="e.g. Limited Item Test" />
+          </div>
+
+          <button id="submit-tx-btn" type="submit" class="btn-primary">Record Transaction</button>
+          <p id="tx-feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="panel-history" class="panel">
+        <div class="history-toolbar">
+          <label for="history-filter" class="sr-only">Filter transactions</label>
+          <select id="history-filter">
+            <option value="all">All types</option>
+            <option value="credit">Credit</option>
+            <option value="purchase">Purchase</option>
+            <option value="send">Send</option>
+            <option value="debit">Debit</option>
+          </select>
+          <span id="history-count" class="label-muted">0 entries</span>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <section id="panel-settings" class="panel">
+        <form id="settings-form" class="stack">
+          <div class="field">
+            <label for="backend-url">Backend API URL</label>
+            <input id="backend-url" type="url" placeholder="http://localhost:3000" required />
+          </div>
+          <button type="submit" class="btn-primary">Save &amp; Test Connection</button>
+          <p id="settings-feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
